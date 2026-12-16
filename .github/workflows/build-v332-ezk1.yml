@@ -89,6 +89,18 @@ jobs:
               lambda _: '    ksu_lsm_unhook(&selinux_inode_setxattr_hook);\n    if (sel_hide_context_write_kprobe.addr) {\n        unregister_kprobe(&sel_hide_context_write_kprobe);\n        sel_hide_context_write_kprobe.addr = NULL;\n        orig_context_write = NULL;\n    } else if (orig_context_write) {',
               s, count=1
           )
+          # Make selinux_inode_setxattr_hook non-fatal when ksu_patch_text is disabled on Samsung RKP targets
+          old_xattr = '''    ret = ksu_lsm_hook(&selinux_inode_setxattr_hook);
+              if (ret) {
+                  pr_err("selinux_hide: init: selinux_inode_setxattr_hook err: %d\\n", ret);
+                  goto unhook;
+              }'''.replace('\n              ', '\n    ')
+          new_xattr = '''    ret = ksu_lsm_hook(&selinux_inode_setxattr_hook);
+              if (ret) {
+                  pr_warn("selinux_hide: init: selinux_inode_setxattr_hook skipped on Samsung RKP (%d)\\n", ret);
+              }'''.replace('\n              ', '\n    ')
+          assert old_xattr in s, "selinux_inode_setxattr_hook block not found"
+          s = s.replace(old_xattr, new_xattr, 1)
           assert "<<<<<<<" not in s, "Unresolved conflict in kernel/feature/selinux_hide.c"
           p.write_text(s, encoding='utf-8')
 
@@ -257,6 +269,7 @@ jobs:
           CONFIG_KSU_SAMSUNG_KDP=y \
           CONFIG_KSU_SAMSUNG_RKP=y \
           CONFIG_KSU_SAMSUNG_DEFEX=y \
+          CONFIG_KSU_SAMSUNG_NO_PATCH_TEXT=y \
           CC=clang make -j"$(nproc)" 2>&1 | tee -a "$GITHUB_WORKSPACE/kbuild.log"
           modinfo ./kernelsu.ko 2>&1 | tee -a "$GITHUB_WORKSPACE/kbuild.log"
           llvm-strip -d ./kernelsu.ko 2>&1 | tee -a "$GITHUB_WORKSPACE/kbuild.log"
@@ -361,7 +374,7 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git rm -f kbuild-error.log || true
           git add kernelsu/ksud-q6q-F9560ZSS4EZK1-v332-kdp kernelsu/patches/KernelSU-v3.3.2-samsung-kdp-rkp-defex.patch
-          git commit -m "Add KernelSU v3.3.2 (32767) Samsung KDP ksud for q6q F9560ZSS4EZK1"
+          git commit -m "Rebuild KernelSU v3.3.2 (32767) Samsung KDP ksud with NO_PATCH_TEXT=y"
           git push
 
       - name: Upload ksud artifact
