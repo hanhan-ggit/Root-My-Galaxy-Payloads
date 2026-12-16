@@ -42,7 +42,7 @@ jobs:
           s = p.read_text(encoding='utf-8')
           s = re.sub(
               r'<<<<<<< HEAD\n#include "preinit/preinit\.h"\n=======\n#include "compat/samsung_defex\.h"\n>>>>>>> [^\n]+',
-              '#include "preinit/preinit.h"\n#include "compat/samsung_defex.h"',
+              lambda _: '#include "preinit/preinit.h"\n#include "compat/samsung_defex.h"',
               s, count=1
           )
           dup_ret = '    pr_info("welcome to KernelSU version " __stringify(KERNEL_SU_VERSION) ", package name " KSU_PACKAGE_NAME "\\n");\n    int ret;\n'
@@ -51,7 +51,7 @@ jobs:
 
           s = re.sub(
               r'<<<<<<< HEAD\n    pr_info\("initializing symbol resolver\\n"\);\n    ksu_init_symbol_resolver\(\);\n\n    ret = ksu_selinux_inode_init\(\);\n    if \(ret\) \{\n        put_cred\(ksu_cred\);\n        ksu_cred = NULL;\n=======\n    ret = ksu_samsung_defex_init\(\);\n    if \(ret\) \{\n        ksu_put_cred\(ksu_cred\);\n        ksu_samsung_kdp_exit\(\);\n>>>>>>> [^\n]+\n        return ret;\n    \}',
-              '''    ret = ksu_selinux_inode_init();
+              lambda _: '''    ret = ksu_selinux_inode_init();
               if (ret) {
                   ksu_put_cred(ksu_cred);
                   ksu_cred = NULL;
@@ -76,17 +76,17 @@ jobs:
           s = p.read_text(encoding='utf-8')
           s = re.sub(
               r'<<<<<<< HEAD\n#include <linux/security\.h>\n#include <linux/xattr\.h>\n=======\n#include <linux/kprobes\.h>\n#include <linux/xarray\.h>\n>>>>>>> [^\n]+',
-              '#include <linux/security.h>\n#include <linux/xattr.h>\n#include <linux/kprobes.h>\n#include <linux/xarray.h>',
+              lambda _: '#include <linux/security.h>\n#include <linux/xattr.h>\n#include <linux/kprobes.h>\n#include <linux/xarray.h>',
               s, count=1
           )
           s = re.sub(
               r'<<<<<<< HEAD\n    // Keep backup once hooks may run, including failed enable attempts\n    ksu_selinux_hide_keep_backup = true;\n    ret = ksu_patch_text\(context_write, &my, sizeof\(my\), KSU_PATCH_TEXT_FLUSH_DCACHE\);\n=======\n    ret = sel_hide_route_slot\(&sel_hide_context_write_kprobe, \(void \*\*\)context_write, \(void \*\)my_write_context,\n                              orig_context_write, "context_write"\);\n>>>>>>> [^\n]+',
-              '    // Keep backup once hooks may run, including failed enable attempts\n    ksu_selinux_hide_keep_backup = true;\n    ret = sel_hide_route_slot(&sel_hide_context_write_kprobe, (void **)context_write, (void *)my_write_context,\n                              orig_context_write, "context_write");',
+              lambda _: '    // Keep backup once hooks may run, including failed enable attempts\n    ksu_selinux_hide_keep_backup = true;\n    ret = sel_hide_route_slot(&sel_hide_context_write_kprobe, (void **)context_write, (void *)my_write_context,\n                              orig_context_write, "context_write");',
               s, count=1
           )
           s = re.sub(
               r'<<<<<<< HEAD\n    ksu_lsm_unhook\(&selinux_inode_setxattr_hook\);\n    if \(orig_context_write\) \{\n=======\n    if \(sel_hide_context_write_kprobe\.addr\) \{\n        unregister_kprobe\(&sel_hide_context_write_kprobe\);\n        sel_hide_context_write_kprobe\.addr = NULL;\n        orig_context_write = NULL;\n    \} else if \(orig_context_write\) \{\n>>>>>>> [^\n]+',
-              '    ksu_lsm_unhook(&selinux_inode_setxattr_hook);\n    if (sel_hide_context_write_kprobe.addr) {\n        unregister_kprobe(&sel_hide_context_write_kprobe);\n        sel_hide_context_write_kprobe.addr = NULL;\n        orig_context_write = NULL;\n    } else if (orig_context_write) {',
+              lambda _: '    ksu_lsm_unhook(&selinux_inode_setxattr_hook);\n    if (sel_hide_context_write_kprobe.addr) {\n        unregister_kprobe(&sel_hide_context_write_kprobe);\n        sel_hide_context_write_kprobe.addr = NULL;\n        orig_context_write = NULL;\n    } else if (orig_context_write) {',
               s, count=1
           )
           assert "<<<<<<<" not in s, "Unresolved conflict in kernel/feature/selinux_hide.c"
@@ -97,12 +97,12 @@ jobs:
           s = p.read_text(encoding='utf-8')
           s = re.sub(
               r'<<<<<<< HEAD\n    int ret;\n=======\n#ifdef CONFIG_KSU_SAMSUNG_NO_PATCH_TEXT\n    pr_warn\("patch_text disabled for this Samsung target: dst=0x%lx len=%zu flags=0x%x\\n", \(unsigned long\)dst, len,\n            flags\);\n    return -EOPNOTSUPP;\n#else\n>>>>>>> [^\n]+',
-              '#ifdef CONFIG_KSU_SAMSUNG_NO_PATCH_TEXT\n    pr_warn("patch_text disabled for this Samsung target: dst=0x%lx len=%zu flags=0x%x\\n", (unsigned long)dst, len,\n            flags);\n    return -EOPNOTSUPP;\n#else\n    int ret;',
+              lambda _: '#ifdef CONFIG_KSU_SAMSUNG_NO_PATCH_TEXT\n    pr_warn("patch_text disabled for this Samsung target: dst=0x%lx len=%zu flags=0x%x\\n", (unsigned long)dst, len,\n            flags);\n    return -EOPNOTSUPP;\n#else\n    int ret;',
               s, count=1
           )
           s = re.sub(
               r'<<<<<<< HEAD\n    ret = stop_machine\(ksu_patch_text_cb, &info, cpu_online_mask\);\n    if \(ret\)\n        pr_err\("failed to patch kernel address 0x%lx: %d\\n", \(unsigned long\)dst, ret\);\n    return ret;\n=======\n    return stop_machine\(ksu_patch_text_cb, &info, cpu_online_mask\);\n#endif\n>>>>>>> [^\n]+',
-              '    ret = stop_machine(ksu_patch_text_cb, &info, cpu_online_mask);\n    if (ret)\n        pr_err("failed to patch kernel address 0x%lx: %d\\n", (unsigned long)dst, ret);\n    return ret;\n#endif',
+              lambda _: '    ret = stop_machine(ksu_patch_text_cb, &info, cpu_online_mask);\n    if (ret)\n        pr_err("failed to patch kernel address 0x%lx: %d\\n", (unsigned long)dst, ret);\n    return ret;\n#endif',
               s, count=1
           )
           assert "<<<<<<<" not in s, "Unresolved conflict in kernel/hook/arm64/patch_memory.c"
@@ -113,7 +113,7 @@ jobs:
           s = p.read_text(encoding='utf-8')
           s = re.sub(
               r'<<<<<<< HEAD\n=======\n#include "ksu_samsung_kdp\.h"\n#include "klog\.h" // IWYU pragma: keep\n>>>>>>> [^\n]+',
-              '#include "ksu_samsung_kdp.h"\n#include "klog.h" // IWYU pragma: keep',
+              lambda _: '#include "ksu_samsung_kdp.h"\n#include "klog.h" // IWYU pragma: keep',
               s, count=1
           )
           assert "<<<<<<<" not in s, "Unresolved conflict in kernel/hook/tp_marker.c"
@@ -359,6 +359,7 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git rm -f kbuild-error.log || true
           git add kernelsu/ksud-q6q-F9560ZSS4EZK1-v332-kdp kernelsu/patches/KernelSU-v3.3.2-samsung-kdp-rkp-defex.patch
           git commit -m "Add KernelSU v3.3.2 (32767) Samsung KDP ksud for q6q F9560ZSS4EZK1"
           git push
