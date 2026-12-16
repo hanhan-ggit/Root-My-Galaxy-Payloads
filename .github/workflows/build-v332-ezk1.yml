@@ -8,7 +8,6 @@ on:
 
 permissions:
   contents: write
-  issues: write
 
 jobs:
   gen-patch:
@@ -245,12 +244,12 @@ jobs:
         run: |
           set -o pipefail
           git config --global --add safe.directory "$GITHUB_WORKSPACE/KernelSU"
-          git -C KernelSU apply --verbose /tmp/patch/KernelSU-v3.3.2-samsung-kdp-rkp-defex.patch 2>&1 | tee /tmp/kbuild.log
+          git -C KernelSU apply --verbose /tmp/patch/KernelSU-v3.3.2-samsung-kdp-rkp-defex.patch 2>&1 | tee "$GITHUB_WORKSPACE/kbuild.log"
           cd KernelSU/kernel
           TARGET_RELEASE="6.1.162-android14-11-34343818-abF9560ZSS4EZK1"
           current=$(sed -n 's/.*UTS_RELEASE "\(.*\)".*/\1/p' "$KDIR/include/generated/utsrelease.h")
-          echo "DDK release:    $current" | tee -a /tmp/kbuild.log
-          echo "Target release: $TARGET_RELEASE" | tee -a /tmp/kbuild.log
+          echo "DDK release:    $current" | tee -a "$GITHUB_WORKSPACE/kbuild.log"
+          echo "Target release: $TARGET_RELEASE" | tee -a "$GITHUB_WORKSPACE/kbuild.log"
           sed -i "s#$current#$TARGET_RELEASE#g" \
             "$KDIR/include/generated/utsrelease.h" \
             "$KDIR/include/config/kernel.release"
@@ -258,38 +257,41 @@ jobs:
           CONFIG_KSU_SAMSUNG_KDP=y \
           CONFIG_KSU_SAMSUNG_RKP=y \
           CONFIG_KSU_SAMSUNG_DEFEX=y \
-          CC=clang make -j"$(nproc)" 2>&1 | tee -a /tmp/kbuild.log
-          modinfo ./kernelsu.ko 2>&1 | tee -a /tmp/kbuild.log
-          llvm-strip -d ./kernelsu.ko 2>&1 | tee -a /tmp/kbuild.log
+          CC=clang make -j"$(nproc)" 2>&1 | tee -a "$GITHUB_WORKSPACE/kbuild.log"
+          modinfo ./kernelsu.ko 2>&1 | tee -a "$GITHUB_WORKSPACE/kbuild.log"
+          llvm-strip -d ./kernelsu.ko 2>&1 | tee -a "$GITHUB_WORKSPACE/kbuild.log"
           cp ./kernelsu.ko "$GITHUB_WORKSPACE/android14-6.1_kernelsu.ko"
 
-      - name: Report error log to issue on failure
+      - name: Upload kbuild log on failure
         if: failure()
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: |
-          tail -n 80 /tmp/kbuild.log > /tmp/err.txt || true
-          python3 - <<'PY'
-          import json, os, urllib.request
-          body = "```\n" + open("/tmp/err.txt", errors="replace").read() + "\n```"
-          req = urllib.request.Request(
-              f"https://api.github.com/repos/{os.environ['GITHUB_REPOSITORY']}/issues",
-              data=json.dumps({"title": "build-module error log", "body": body}).encode(),
-              headers={
-                  "Authorization": f"Bearer {os.environ['GH_TOKEN']}",
-                  "Accept": "application/vnd.github+json",
-                  "Content-Type": "application/json",
-              },
-              method="POST",
-          )
-          urllib.request.urlopen(req)
-          PY
+        uses: actions/upload-artifact@v4
+        with:
+          name: kbuild-log
+          path: kbuild.log
 
       - name: Upload kernelsu.ko
         uses: actions/upload-artifact@v4
         with:
           name: ksu-v332-ko
           path: android14-6.1_kernelsu.ko
+
+  report-error:
+    needs: build-module
+    if: failure()
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: kbuild-log
+          path: /tmp/log
+      - run: |
+          tail -n 100 /tmp/log/kbuild.log > kbuild-error.log
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add kbuild-error.log
+          git commit -m "chore: save kbuild error log"
+          git push
 
   build-ksud:
     needs: [gen-patch, build-module]
