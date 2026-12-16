@@ -2,6 +2,9 @@ name: Build KernelSU v3.3.2 EZK1 KDP
 
 on:
   workflow_dispatch:
+  push:
+    paths:
+      - '.github/workflows/build-v332-ezk1.yml'
 
 permissions:
   contents: write
@@ -33,12 +36,6 @@ jobs:
           python3 - <<'PY'
           from pathlib import Path
           import re
-
-          def rep(path, old, new):
-              p = Path(path)
-              s = p.read_text(encoding='utf-8')
-              assert old in s, f"Pattern not found in {path}:\n{old}"
-              p.write_text(s.replace(old, new, 1), encoding='utf-8')
 
           # 1. kernel/core/init.c
           p = Path("kernel/core/init.c")
