@@ -1,0 +1,100 @@
+Checking patch kernel/compat/samsung_defex.c...
+Checking patch kernel/compat/samsung_defex.h...
+Checking patch kernel/compat/samsung_kdp.c...
+Checking patch kernel/core/init.c...
+Checking patch kernel/feature/selinux_hide.c...
+Checking patch kernel/feature/sucompat.c...
+Checking patch kernel/hook/arm64/patch_memory.c...
+Checking patch kernel/hook/arm64/syscall_hook.c...
+Checking patch kernel/hook/syscall_hook.h...
+Checking patch kernel/hook/syscall_hook_manager.c...
+Checking patch kernel/hook/tp_marker.c...
+Checking patch kernel/include/ksu_samsung_kdp.h...
+Checking patch kernel/policy/app_profile.c...
+Checking patch kernel/selinux/selinux.c...
+Checking patch userspace/ksud/src/late_load.rs...
+Checking patch userspace/ksud/src/soft_reboot.rs...
+Checking patch userspace/ksud/src/utils.rs...
+Applied patch kernel/Kbuild cleanly.
+Applied patch kernel/compat/samsung_defex.c cleanly.
+Applied patch kernel/compat/samsung_defex.h cleanly.
+Applied patch kernel/compat/samsung_kdp.c cleanly.
+Applied patch kernel/core/init.c cleanly.
+Applied patch kernel/feature/selinux_hide.c cleanly.
+Applied patch kernel/feature/sucompat.c cleanly.
+Applied patch kernel/hook/arm64/patch_memory.c cleanly.
+Applied patch kernel/hook/arm64/syscall_hook.c cleanly.
+Applied patch kernel/hook/syscall_hook.h cleanly.
+Applied patch kernel/hook/syscall_hook_manager.c cleanly.
+Applied patch kernel/hook/tp_marker.c cleanly.
+Applied patch kernel/include/ksu_samsung_kdp.h cleanly.
+Applied patch kernel/policy/app_profile.c cleanly.
+Applied patch kernel/selinux/selinux.c cleanly.
+Applied patch userspace/ksud/src/late_load.rs cleanly.
+Applied patch userspace/ksud/src/soft_reboot.rs cleanly.
+Applied patch userspace/ksud/src/utils.rs cleanly.
+DDK release:    6.1.166-dirty
+Target release: 6.1.162-android14-11-34343818-abF9560ZSS4EZK1
+-- KDIR: /opt/ddk/kdir/android14-6.1
+-- MDIR: /__w/Root-My-Galaxy-Payloads/Root-My-Galaxy-Payloads/KernelSU/kernel
+-- OUTPUT DIR: /__w/Root-My-Galaxy-Payloads/Root-My-Galaxy-Payloads/KernelSU/kernel
+-- KMI: android14-6.1
+-- KBUILD_ARGS: M=/__w/Root-My-Galaxy-Payloads/Root-My-Galaxy-Payloads/KernelSU/kernel src=/__w/Root-My-Galaxy-Payloads/Root-My-Galaxy-Payloads/KernelSU/kernel
+clang tools/check_symbol.c -o check_symbol
+make -C /opt/ddk/kdir/android14-6.1 M=/__w/Root-My-Galaxy-Payloads/Root-My-Galaxy-Payloads/KernelSU/kernel src=/__w/Root-My-Galaxy-Payloads/Root-My-Galaxy-Payloads/KernelSU/kernel modules compile_commands.json -j4
+make[1]: Entering directory '/opt/ddk/kdir/android14-6.1'
+make[1]: warning: -j4 forced in submake: resetting jobserver mode.
+-- KernelSU: Git repo detected at /__w/Root-My-Galaxy-Payloads/Root-My-Galaxy-Payloads/KernelSU
+-- KernelSU version: 32767
+-- KSU_NEW_DCACHE_FLUSH: 1
+-- KernelSU Manager package name: me.weishu.kernelsu
+-- KernelSU Manager signature size: 0x033b
+-- KernelSU Manager signature hash: c371061b19d8c7d7d6133c6a9bafe198fa944e50c1b31c9d8daa8d7f1fc2d2d6
+-- KernelSU is PR Build: 0
+  CC [M]  /__w/Root-My-Galaxy-Payloads/Root-My-Galaxy-Payloads/KernelSU/kernel/core/init.o
+  CC [M]  /__w/Root-My-Galaxy-Payloads/Root-My-Galaxy-Payloads/KernelSU/kernel/compat/samsung_kdp.o
+  CC [M]  /__w/Root-My-Galaxy-Payloads/Root-My-Galaxy-Payloads/KernelSU/kernel/feature/kernel_umount.o
+  CC [M]  /__w/Root-My-Galaxy-Payloads/Root-My-Galaxy-Payloads/KernelSU/kernel/compat/samsung_defex.o
+  CC [M]  /__w/Root-My-Galaxy-Payloads/Root-My-Galaxy-Payloads/KernelSU/kernel/feature/module_blacklist.o
+  CC [M]  /__w/Root-My-Galaxy-Payloads/Root-My-Galaxy-Payloads/KernelSU/kernel/feature/sulog.o
+  CC [M]  /__w/Root-My-Galaxy-Payloads/Root-My-Galaxy-Payloads/KernelSU/kernel/feature/sucompat.o
+  CC [M]  /__w/Root-My-Galaxy-Payloads/Root-My-Galaxy-Payloads/KernelSU/kernel/hook/lsm_hook.o
+  CC [M]  /__w/Root-My-Galaxy-Payloads/Root-My-Galaxy-Payloads/KernelSU/kernel/hook/setuid_hook.o
+  CC [M]  /__w/Root-My-Galaxy-Payloads/Root-My-Galaxy-Payloads/KernelSU/kernel/hook/syscall_event_bridge.o
+  CC [M]  /__w/Root-My-Galaxy-Payloads/Root-My-Galaxy-Payloads/KernelSU/kernel/hook/syscall_hook_manager.o
+  CC [M]  /__w/Root-My-Galaxy-Payloads/Root-My-Galaxy-Payloads/KernelSU/kernel/hook/tp_marker.o
+  CC [M]  /__w/Root-My-Galaxy-Payloads/Root-My-Galaxy-Payloads/KernelSU/kernel/hook/arm64/patch_memory.o
+  CC [M]  /__w/Root-My-Galaxy-Payloads/Root-My-Galaxy-Payloads/KernelSU/kernel/hook/arm64/syscall_hook.o
+  CC [M]  /__w/Root-My-Galaxy-Payloads/Root-My-Galaxy-Payloads/KernelSU/kernel/infra/file_wrapper.o
+  CC [M]  /__w/Root-My-Galaxy-Payloads/Root-My-Galaxy-Payloads/KernelSU/kernel/infra/event_queue.o
+/__w/Root-My-Galaxy-Payloads/Root-My-Galaxy-Payloads/KernelSU/kernel/hook/arm64/patch_memory.c:196:16: error: missing terminating '"' character [-Werror,-Winvalid-pp-token]
+        pr_err("failed to patch kernel address 0x%lx: %d
+               ^
+/__w/Root-My-Galaxy-Payloads/Root-My-Galaxy-Payloads/KernelSU/kernel/hook/arm64/patch_memory.c:197:1: error: missing terminating '"' character [-Werror,-Winvalid-pp-token]
+", (unsigned long)dst, ret);
+^
+/__w/Root-My-Galaxy-Payloads/Root-My-Galaxy-Payloads/KernelSU/kernel/hook/arm64/patch_memory.c:196:9: error: unterminated function-like macro invocation
+        pr_err("failed to patch kernel address 0x%lx: %d
+        ^
+/opt/ddk/src/android14-6.1/include/linux/printk.h:499:9: note: macro 'pr_err' defined here
+#define pr_err(fmt, ...) \
+        ^
+/__w/Root-My-Galaxy-Payloads/Root-My-Galaxy-Payloads/KernelSU/kernel/hook/arm64/patch_memory.c:237:25: error: expected expression
+#endif /* __aarch64__ */
+                        ^
+/__w/Root-My-Galaxy-Payloads/Root-My-Galaxy-Payloads/KernelSU/kernel/hook/arm64/patch_memory.c:237:25: error: misleading indentation; statement is not part of the previous 'if' [-Werror,-Wmisleading-indentation]
+/__w/Root-My-Galaxy-Payloads/Root-My-Galaxy-Payloads/KernelSU/kernel/hook/arm64/patch_memory.c:195:5: note: previous statement is here
+    if (ret)
+    ^
+/__w/Root-My-Galaxy-Payloads/Root-My-Galaxy-Payloads/KernelSU/kernel/hook/arm64/patch_memory.c:237:25: error: expected '}'
+#endif /* __aarch64__ */
+                        ^
+/__w/Root-My-Galaxy-Payloads/Root-My-Galaxy-Payloads/KernelSU/kernel/hook/arm64/patch_memory.c:178:1: note: to match this '{'
+{
+^
+6 errors generated.
+make[2]: *** [/opt/ddk/src/android14-6.1/scripts/Makefile.build:250: /__w/Root-My-Galaxy-Payloads/Root-My-Galaxy-Payloads/KernelSU/kernel/hook/arm64/patch_memory.o] Error 1
+make[2]: *** Waiting for unfinished jobs....
+make[1]: *** [/opt/ddk/src/android14-6.1/Makefile:2068: /__w/Root-My-Galaxy-Payloads/Root-My-Galaxy-Payloads/KernelSU/kernel] Error 2
+make[1]: Leaving directory '/opt/ddk/kdir/android14-6.1'
+make: *** [Makefile:21: all] Error 2
