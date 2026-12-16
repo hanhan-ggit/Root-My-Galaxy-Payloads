@@ -45,12 +45,14 @@ jobs:
               '#include "preinit/preinit.h"\n#include "compat/samsung_defex.h"',
               s, count=1
           )
+          # Remove duplicate `int ret;` added by v3.3.1 patch (v3.3.2 already declares it at top of kernelsu_init)
+          dup_ret = '    pr_info("welcome to KernelSU version " __stringify(KERNEL_SU_VERSION) ", package name " KSU_PACKAGE_NAME "\\n");\n    int ret;\n'
+          assert dup_ret in s, "Expected duplicate int ret not found in kernel/core/init.c"
+          s = s.replace(dup_ret, '    pr_info("welcome to KernelSU version " __stringify(KERNEL_SU_VERSION) ", package name " KSU_PACKAGE_NAME "\\n");\n', 1)
+
           s = re.sub(
               r'<<<<<<< HEAD\n    pr_info\("initializing symbol resolver\\n"\);\n    ksu_init_symbol_resolver\(\);\n\n    ret = ksu_selinux_inode_init\(\);\n    if \(ret\) \{\n        put_cred\(ksu_cred\);\n        ksu_cred = NULL;\n=======\n    ret = ksu_samsung_defex_init\(\);\n    if \(ret\) \{\n        ksu_put_cred\(ksu_cred\);\n        ksu_samsung_kdp_exit\(\);\n>>>>>>> [^\n]+\n        return ret;\n    \}',
-              '''    pr_info("initializing symbol resolver\\n");
-              ksu_init_symbol_resolver();
-
-              ret = ksu_selinux_inode_init();
+              '''    ret = ksu_selinux_inode_init();
               if (ret) {
                   ksu_put_cred(ksu_cred);
                   ksu_cred = NULL;
